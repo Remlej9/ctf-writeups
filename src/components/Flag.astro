@@ -1,0 +1,55 @@
+---
+// src/components/Flag.astro
+// This line grabs the 'flag' variable you pass in from your markdown file
+const { flag } = Astro.props;
+---
+
+<div class="flag-container">
+  <span class="flag-label">🚩 Flag:</span>
+  <details class="flag-spoiler">
+    <summary>Click to reveal flag</summary>
+    <code class="flag-text">{flag}</code>
+  </details>
+</div>
+
+<style>
+  /* This uses Starlight's built-in CSS variables so it automatically matches your theme! */
+  .flag-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: var(--sl-color-bg-inline-code);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border-left: 4px solid var(--sl-color-accent);
+    margin: 1.5rem 0;
+  }
+  
+  .flag-label {
+    font-weight: bold;
+    color: var(--sl-color-white);
+  }
+  
+  .flag-spoiler summary {
+    cursor: pointer;
+    user-select: none;
+    color: var(--sl-color-text-accent);
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  
+  .flag-spoiler summary:hover {
+    color: var(--sl-color-white);
+  }
+  
+  /* Hides the "Click to reveal" text once the box is opened */
+  .flag-spoiler[open] summary {
+    display: none;
+  }
+  
+  .flag-text {
+    color: #4ade80; /* A nice terminal green */
+    font-weight: bold;
+    font-size: 1.1em;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+title: alog
+description: Finding flag in web server logs
+tableOfContents: true
+---
+
+import Flag from '../../../../../components/Flag.astro';
+
+## Challenge Overview
+**Category:** Forensics  
+**Points:** 50
+
+> **Prompt:** We have a suspicion that someone has made some odd requests to our server. Can you find the flag?
+
+> Remember that the flag format is `DDC{}`
+
+---
+
+## The Recon
+
+The handout provided a single `access.log` file containing plaintext web server network logs.
+
+Since the file is plaintext and we know the exact flag format (`DDC{`), the fastest way to get started is to simply search the file; Either to open the file and search it with `Ctrl + F`, or use `grep` in the terminal:
+
+```bash
+grep "DDC{" access.log
+```
+
+This immediately returned a single hit:
+```apache
+192.168.1.99 - - [28/Nov/2025:14:33:45 +0100] "GET /search.php?user_cookie=s0me_base64_c0de_DDC{Tim3_Tr4v3l HTTP/1.1" 200 1405 "-" "Mozilla/5.0 (Custom-Scanner; Log-Digger; PID:12345)
+```
+
+If we look closely at this request, the start of the flag is being passed in the `user_cookie` URL parameter: `DDC{Tim3_Tr4v3l`. However, the closing bracket `}` is missing, meaning the flag is likely split over multiple requests
+
+To find the missing half, I ran a second search, this time looking for the closing bracket `}`:
+```bash
+grep "DDC{" access.log
+```
+
+This returned our second clue:
+```apache
+192.168.1.99 - - [28/Nov/2025:14:34:00 +0100] "GET /report.html HTTP/1.1" 200 1002 "http://internal.legacy-server.local/files/temp/_L0g_An4lys1s}/page.php" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+```
+
+In this log entry, the data isn't in a parameter. Instead the second half of the flag (`_L0g_An4lys1s}`) is hiding inside the **HTTP Referer** header.
+
+## The Solution
+
+By concatenating the parameter from the first request and the referer header from the second request, we get the complete string.
+
+<Flag flag="DDC{Tim3_Tr4v3l_L0g_An4lys1s}" />

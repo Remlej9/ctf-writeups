@@ -1,0 +1,51 @@
+---
+title: Broken Invoice
+description: Finding flag in broken pdf
+tableOfContents: true
+---
+
+import Flag from '../../../../../components/Flag.astro';
+
+## Challenge Overview
+**Category:** Forensics  
+**Points:** 50
+
+> **Prompt:** I just got an invoice from a company, but it seems to be corrupted.  
+Can you help me figure out what's wrong with it?
+
+---
+
+## The Recon
+
+The handout provided a single `invoice` file.
+
+My first step when dealing with files without an extension is to check the file signature (magic bytes) using the `file` command:
+
+```bash
+$ file invoice
+invoice: data
+```
+
+The system couldn't identify it and just returned generic `data`. This usually means the file header is corrupted or missing. To get a better look, I printed the first line of the file using `head`:
+
+```bash
+head invoice -n 1
+DF-1.4
+```
+
+This immediately looked familiar. A standard PDF file header starts with `%PDF-1.X`. It seems the first two characters (`%P`) were stripped or corrupted, leaving only `DF-1.4`.
+## The Solution
+
+Knowing it was supposed to be a PDF, I decided to test if my browser's PDF engine was forgiving enough to open a slightly corrupted file.
+
+I simply copied the file, added the `.pdf` extension, and opened it in Firefox:
+
+```bash
+$ cp invoice invoice.pdf
+```
+
+The browser ignored the broken magic bytes, rendered the document perfectly, and displayed the flag right on the page.
+
+![Invoice PDF](../../../../../assets/brokeninvoice.png)
+
+<Flag flag="DDC{ANOTHER_INVOICE_TO_PRINT}" />

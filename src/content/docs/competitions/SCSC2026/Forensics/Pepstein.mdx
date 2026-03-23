@@ -1,0 +1,38 @@
+---
+title: Pepstein
+description: Bypassing improper PDF redactions to reveal hidden text.
+tableOfContents: true
+---
+
+import Flag from '../../../../../components/Flag.astro';
+
+## Challenge Overview
+**Category:** Forensics  
+**Points:** 50
+
+> **Prompt:** House **Pepstein** proudly presents:  
+_“Game of Redactions – The Geoffrey Edition.”_    
+In this universe, the famously subtle lord **Geoffrey Pepstein** has had his case files “professionally”  
+censored by the royal government, who stamped them **CLASSIFIED** and slapped thick black bars over the good parts.    
+Much like in certain real‑world court documents, the drama is spicy but the redaction skills are… not.    
+Somewhere between the ink and the truth, those state‑sanctioned secrets are still leaking through.
+
+---
+
+## The Recon
+
+The handout provided a single `handout.pdf` pdf file.
+
+Opening the document reveals what looks like a classified court file covered in thick black redaction boxes. However, it's important to remember that PDFs are built using **layers**.
+
+A very common mistake that can happen when "redacting" documents is simply drawing a black vector graphic *over* the text, rather than flattening the image or removing the text object entirely. To test this theory, I tried selecting the text underneath the redaction which seems to be working.
+
+![Pepstein plaintext](../../../../../assets/pepstein1.png)
+
+## The Solution
+
+Since it appears that the text layer is completely intact beneath the black graphical overlays, the exploit was beautifully simple: Simply selecting all text and copy-pasting it into a text editor which reveals the flag in the text.
+
+![Pepstein plaintext](../../../../../assets/pepstein2.png)
+
+<Flag flag="DDC{0h-n0-w3-607-f0und-0u7}" />
